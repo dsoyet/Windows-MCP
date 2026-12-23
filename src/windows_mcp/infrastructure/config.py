@@ -29,6 +29,7 @@ class ServerConfig:
     # English until the translations have been reviewed by native speakers; "auto"
     # follows the Windows display language, or a tag such as "zh-CN" picks one.
     language: str = "en"
+    instructions_file: Path | None = None
 
 
 @dataclass
@@ -179,6 +180,9 @@ def load_config(path: Path | None) -> WindowsMCPConfig:
             cfg.server.ssl_keyfile = str((path.parent / raw).resolve())
     if "stateless_http" in server:
         cfg.server.stateless_http = _strict_bool(server["stateless_http"], "server.stateless_http")
+    if "instructions_file" in server:
+        raw = _strict_string(server["instructions_file"], "server.instructions_file")
+        cfg.server.instructions_file = (path.parent / raw).absolute()
     if "language" in server:
         cfg.server.language = validate_language(server["language"])
 
@@ -269,6 +273,8 @@ def write_config(cfg: WindowsMCPConfig, path: Path) -> None:
         server_lines.append("stateless_http = true")
     if sd.language != dd.language:
         server_lines.append(f"language = {_toml_string(sd.language)}")
+    if sd.instructions_file is not None:
+        server_lines.append(f"instructions_file = {_toml_string(str(sd.instructions_file))}")
     if server_lines:
         lines += ["[server]"] + server_lines + [""]
 

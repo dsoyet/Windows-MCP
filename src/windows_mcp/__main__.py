@@ -633,6 +633,7 @@ def _run_server(
     allowed_hosts: list[str] | None = None,
     stateless_http: bool = False,
     language: str = text_language.ENGLISH,
+    custom_instructions: str = "",
 ) -> None:
     mcp = _build_mcp()
     from windows_mcp.tree import host_process
@@ -654,6 +655,8 @@ def _run_server(
     text = text_language.text_for(language)
     if text is not None:
         asyncio.run(text_language.apply(mcp, text))
+    if custom_instructions:
+        mcp.instructions = f"{custom_instructions}\n\n{mcp.instructions}"
     match transport:
         case Transport.STDIO.value:
             mcp.run(transport=Transport.STDIO.value, show_banner=False)
@@ -888,6 +891,13 @@ def serve(
         cfg = load_config(config_path)
     except (FileNotFoundError, ValueError) as exc:
         raise click.ClickException(str(exc))
+    custom_instructions = ""
+    if path := cfg.server.instructions_file:
+        try:
+            custom_instructions = path.read_text(encoding="utf-8-sig").strip()
+        except (OSError, ValueError) as exc:
+            raise click.ClickException(f"Cannot read server.instructions_file {path}: {exc}") from exc
+
     _control_config = cfg.control
     _control_config.policy = _choose_value(
         ctx, "control_policy", control_policy, cfg.control.policy, "relaxed"
@@ -1034,6 +1044,7 @@ def serve(
             allowed_hosts=computed_allowed_hosts,
             stateless_http=stateless_http,
             language=language_tag,
+            custom_instructions=custom_instructions,
         )
         logger.debug("Server shut down normally")
     except click.ClickException:

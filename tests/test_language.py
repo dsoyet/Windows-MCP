@@ -336,3 +336,29 @@ def test_cli_rejects_a_bad_language(serve) -> None:
     assert result.exit_code != 0
     assert "server.language" in result.output
     assert captured == []
+
+
+@pytest.mark.parametrize("tag", ["en", "zh-CN"])
+def test_instructions_after_localization(files, tmp_path, monkeypatch, tag):
+    files['zh'] = ZH
+    path = tmp_path / "config.toml"
+    path.write_text('[server]\ninstructions_file = "guide.md"\n', encoding="utf-8")
+    (tmp_path / "guide.md").write_text("操作规范\n", encoding="utf-8")
+    server = FastMCP("test", instructions=cli.instructions)
+    monkeypatch.setattr(cli, "_build_mcp", lambda: server)
+    monkeypatch.setattr(server, "run", lambda **kwargs: None)
+    monkeypatch.setattr(cli, "install_selfpipe_guard", lambda: None)
+    monkeypatch.setattr(cli, "_control_config", ControlConfig())
+    result = CliRunner().invoke(cli.main, ["serve", "--config", str(path), "--language", tag])
+    assert result.exit_code == 0, result.output
+    original = cli.instructions if tag == "en" else "简体说明"
+    assert server.instructions == f"操作规范\n\n{original}"
+
+
+def test_missing_instructions_stops_startup(tmp_path, monkeypatch):
+    path = tmp_path / "config.toml"
+    path.write_text('[server]\ninstructions_file = "missing.md"\n', encoding="utf-8")
+    monkeypatch.setattr(cli, "_run_server", lambda **kwargs: pytest.fail("started"))
+    result = CliRunner().invoke(cli.main, ["serve", "--config", str(path)])
+    assert result.exit_code != 0
+    assert "missing.md" in result.output
