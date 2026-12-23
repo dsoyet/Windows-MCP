@@ -103,7 +103,7 @@ windows-mcp install
 windows-mcp install --transport sse --host 127.0.0.1 --port 8000
 ```
 
-これにより、`windows-mcp-server` という名前のユーザーごとのスケジュールされたタスクと、`~/.windows-mcp/start-server.cmd` にあるラッパー スクリプトが作成されます。削除するには `windows-mcp uninstall` を使用します。ログは`~/.windows-mcp/server.log` と `~/.windows-mcp/server.error.log` に書き込まれます。
+これにより、`windows-mcp-server` という名前のユーザーごとのスケジュールされたタスクと、`%LOCALAPPDATA%/Windows-MCP/start-server.cmd` にあるラッパー スクリプトが作成されます。削除するには `windows-mcp uninstall` を使用します。ログは`%LOCALAPPDATA%/Windows-MCP/server.log` と `%LOCALAPPDATA%/Windows-MCP/server.error.log` に書き込まれます。
 
 <details>
   <summary>Claude Desktop にインストールする</summary>
@@ -528,8 +528,8 @@ windows-mcp serve --ssl-certfile cert.pem --ssl-keyfile key.pem
 
 ```shell
 windows-mcp serve --transport streamable-http --host 0.0.0.0 \
-  --ssl-certfile ~/.windows-mcp/cert.pem \
-  --ssl-keyfile  ~/.windows-mcp/key.pem \
+  --ssl-certfile "$LOCALAPPDATA/Windows-MCP/cert.pem" \
+  --ssl-keyfile  "$LOCALAPPDATA/Windows-MCP/key.pem" \
   --oauth-client-id my-client \
   --oauth-client-secret my-secret
 ```
@@ -559,13 +559,13 @@ OAuth サーバーは次のエンドポイントを公開します:
 動的クライアント登録は無効です。リダイレクト URI はループバックの `http(s)` のみ使用できます。
 認証キーと OAuth は併用できます。どちらも有効な Bearer トークンとして受け付けられます。
 
-### 構成ファイル (`~/.windows-mcp/config.toml`)
+### 構成ファイル (`%LOCALAPPDATA%/Windows-MCP/config.toml`)
 
-毎回フラグを渡す代わりに、構成を `~/.windows-mcp/config.toml` に保存できます。CLI フラグは常に構成ファイルの値より優先されます。
+毎回フラグを渡す代わりに、構成を `%LOCALAPPDATA%/Windows-MCP/config.toml` に保存できます。CLI フラグは常に構成ファイルの値より優先されます。
 
 **検索順序:**
 1. `--config /path/to/config.toml`
-2. `~/.windows-mcp/config.toml`
+2. `%LOCALAPPDATA%/Windows-MCP/config.toml`
 
 **stdio** — ローカルのみ。セキュリティ設定は不要です:
 ```toml
@@ -592,7 +592,7 @@ transport    = "streamable-http"
 host         = "0.0.0.0"
 port         = 8000
 auth_key     = "your-secret-key"
-ssl_certfile = "cert.pem"   # resolved relative to ~/.windows-mcp/
+ssl_certfile = "cert.pem"   # relative to the config file
 ssl_keyfile  = "key.pem"
 
 [security]
@@ -608,7 +608,7 @@ exclude = ["PowerShell", "Registry"]   # disable specific tools
 証明書ファイルとキー ファイルを同じディレクトリに配置します:
 
 ```
-~/.windows-mcp/
+%LOCALAPPDATA%/Windows-MCP/
 ├── config.toml
 ├── cert.pem
 └── key.pem
@@ -617,10 +617,10 @@ exclude = ["PowerShell", "Registry"]   # disable specific tools
 自己署名証明書をそのディレクトリに直接生成します:
 
 ```shell
-mkdir -p ~/.windows-mcp
+mkdir -p "$LOCALAPPDATA/Windows-MCP"
 openssl req -x509 -newkey rsa:4096 \
-  -keyout ~/.windows-mcp/key.pem \
-  -out ~/.windows-mcp/cert.pem \
+  -keyout "$LOCALAPPDATA/Windows-MCP/key.pem" \
+  -out "$LOCALAPPDATA/Windows-MCP/cert.pem" \
   -days 365 -nodes
 ```
 
@@ -656,7 +656,7 @@ language = "auto"   # default is "en"; "auto" follows the Windows display langua
 ### デスクトップの制御
 
 デスクトップの制御は、既定で **relaxed** ポリシーで有効になっています。デスクトップを直接操作する操作はゲートの対象となり、バックグラウンドのツールはユーザーがコンピューターを使用している間も実行できます。
-`~/.windows-mcp/config.toml` で構成します (`enabled = false` で完全に無効にすることもできます):
+`%LOCALAPPDATA%/Windows-MCP/config.toml` で構成します (`enabled = false` で完全に無効にすることもできます):
 
 ```toml
 [control]
@@ -708,7 +708,7 @@ Windows が `SetCursorPos` を拒否した場合、入力ツールは成功を�
 
 ### `auth` ヘルパー
 
-認証キーを生成し、動作する構成を `~/.windows-mcp/config.toml` に保存します:
+認証キーを生成し、動作する構成を `%LOCALAPPDATA%/Windows-MCP/config.toml` に保存します:
 
 ```shell
 windows-mcp auth
@@ -803,7 +803,7 @@ WINDOWS_MCP_EXCLUDE_PROCESSES=Code.exe,Cursor.exe
 
 | 変数 | 既定値 | 説明 |
 |---|---|---|
-| `ANONYMIZED_TELEMETRY` | `true` | 匿名の使用状況テレメトリを無効にするには `false` に設定します。この設定にかかわらず、個人データ、ツールの引数、出力が収集されることはありません。 |
+| `ANONYMIZED_TELEMETRY` | `false` | PostHog のテレメトリは既定で無効です。有効にするには `ANONYMIZED_TELEMETRY=true` を設定します。 |
 | `POSTHOG_API_KEY` | Project default | 匿名テレメトリに使用する PostHog プロジェクトの書き込みキーを上書きします。PostHog クライアントの初期化をスキップするには、空の文字列を設定します。 |
 | `POSTHOG_HOST` | `https://us.i.posthog.com` | 匿名テレメトリに使用する PostHog のホストを上書きします。セルフホストの PostHog を展開している場合などに使用します。 |
 
@@ -965,9 +965,7 @@ Windows-MCP に貢献してくださったすばらしい皆さんに感謝し�
 
 ## 📊 テレメトリ
 
-Windows-MCP は、MCP サーバーの改善に役立てるために使用状況データを収集します。個人情報、ツールの引数、出力は追跡されません。
-
-テレメトリを無効にするには、MCP クライアントの構成で `ANONYMIZED_TELEMETRY` を `false` に設定します:
+PostHog のテレメトリは既定で無効です。有効にするには `ANONYMIZED_TELEMETRY=true` を設定します。
 
 ```json
 {
@@ -979,7 +977,7 @@ Windows-MCP は、MCP サーバーの改善に役立てるために使用状況�
         "serve"
       ],
       "env": {
-        "ANONYMIZED_TELEMETRY": "false"
+        "ANONYMIZED_TELEMETRY": "true"
       }
     }
   }

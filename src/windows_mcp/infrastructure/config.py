@@ -8,6 +8,8 @@ import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from windows_mcp.paths import CONFIG_DIR
+
 
 @dataclass
 class ServerConfig:
@@ -66,12 +68,11 @@ class WindowsMCPConfig:
     source_path: Path | None = None
 
 
-CONFIG_DIR = Path("~/.windows-mcp").expanduser()
 CONFIG_FILE = CONFIG_DIR / "config.toml"
 
 
 def discover_config_path(explicit_path: str | None) -> Path | None:
-    """Find config path using precedence: explicit > ~/.windows-mcp/config.toml."""
+    """Find config path using precedence: explicit > %LOCALAPPDATA%/Windows-MCP/config.toml."""
     if explicit_path:
         return Path(explicit_path).expanduser()
 

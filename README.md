@@ -102,8 +102,8 @@ windows-mcp install --transport sse --host 127.0.0.1 --port 8000
 ```
 
 This creates a per-user Scheduled Task named `windows-mcp-server` and a wrapper script at
-`~/.windows-mcp/start-server.cmd`. Use `windows-mcp uninstall` to remove it. Logs are written
-to `~/.windows-mcp/server.log` and `~/.windows-mcp/server.error.log`.
+`%LOCALAPPDATA%/Windows-MCP/start-server.cmd`. Use `windows-mcp uninstall` to remove it. Logs are written
+to `%LOCALAPPDATA%/Windows-MCP/server.log` and `%LOCALAPPDATA%/Windows-MCP/server.error.log`.
 
 <details>
   <summary>Install in Claude Desktop</summary>
@@ -526,8 +526,8 @@ For MCP clients that use OAuth (e.g. Claude Desktop) instead of a static API key
 
 ```shell
 windows-mcp serve --transport streamable-http --host 0.0.0.0 \
-  --ssl-certfile ~/.windows-mcp/cert.pem \
-  --ssl-keyfile  ~/.windows-mcp/key.pem \
+  --ssl-certfile "$LOCALAPPDATA/Windows-MCP/cert.pem" \
+  --ssl-keyfile  "$LOCALAPPDATA/Windows-MCP/key.pem" \
   --oauth-client-id my-client \
   --oauth-client-secret my-secret
 ```
@@ -557,13 +557,15 @@ The OAuth server exposes:
 Dynamic client registration is disabled. Redirect URIs must be loopback `http(s)` only.
 Auth key and OAuth can coexist — both are accepted as valid Bearer tokens.
 
-### Config File (`~/.windows-mcp/config.toml`)
+### Config File (`%LOCALAPPDATA%/Windows-MCP/config.toml`)
 
-Instead of passing flags every time, store your configuration in `~/.windows-mcp/config.toml`. CLI flags always override config file values.
+Existing files in the old home directory are left untouched. Use `--config` to select another TOML file. Background logs, the startup script and the optional PostHog ID stay in `%LOCALAPPDATA%/Windows-MCP`.
+
+Instead of passing flags every time, store your configuration in `%LOCALAPPDATA%/Windows-MCP/config.toml`. CLI flags always override config file values.
 
 **Search order:**
 1. `--config /path/to/config.toml`
-2. `~/.windows-mcp/config.toml`
+2. `%LOCALAPPDATA%/Windows-MCP/config.toml`
 
 **stdio** — local only, no security needed:
 ```toml
@@ -590,7 +592,7 @@ transport    = "streamable-http"
 host         = "0.0.0.0"
 port         = 8000
 auth_key     = "your-secret-key"
-ssl_certfile = "cert.pem"   # resolved relative to ~/.windows-mcp/
+ssl_certfile = "cert.pem"   # relative to the config file
 ssl_keyfile  = "key.pem"
 
 [security]
@@ -606,7 +608,7 @@ exclude = ["PowerShell", "Registry"]   # disable specific tools
 Place cert and key files in the same directory:
 
 ```
-~/.windows-mcp/
+%LOCALAPPDATA%/Windows-MCP/
 ├── config.toml
 ├── cert.pem
 └── key.pem
@@ -615,10 +617,10 @@ Place cert and key files in the same directory:
 Generate a self-signed cert directly into that directory:
 
 ```shell
-mkdir -p ~/.windows-mcp
+mkdir -p "$LOCALAPPDATA/Windows-MCP"
 openssl req -x509 -newkey rsa:4096 \
-  -keyout ~/.windows-mcp/key.pem \
-  -out ~/.windows-mcp/cert.pem \
+  -keyout "$LOCALAPPDATA/Windows-MCP/key.pem" \
+  -out "$LOCALAPPDATA/Windows-MCP/cert.pem" \
   -days 365 -nodes
 ```
 
@@ -676,7 +678,7 @@ command, which no translation could confirm.
 
 Desktop control is enabled by default with the **relaxed** policy: direct desktop
 actions are gated, while background tools can run as you use the computer.
-Configure it in `~/.windows-mcp/config.toml` (or disable it entirely with `enabled = false`):
+Configure it in `%LOCALAPPDATA%/Windows-MCP/config.toml` (or disable it entirely with `enabled = false`):
 
 ```toml
 [control]
@@ -775,7 +777,7 @@ suggestions, not a determination of the cause. Windows-MCP does not elevate itse
 
 ### `auth` Helper
 
-Generate an auth key and save a working config to `~/.windows-mcp/config.toml`:
+Generate an auth key and save a working config to `%LOCALAPPDATA%/Windows-MCP/config.toml`:
 
 ```shell
 windows-mcp auth
@@ -891,7 +893,7 @@ sampling filters transient readings but cannot distinguish persistent query fail
 
 | Variable | Default | Description |
 |---|---|---|
-| `ANONYMIZED_TELEMETRY` | `true` | Set to `false` to disable anonymous usage telemetry. No personal data, tool arguments, or outputs are ever collected regardless of this setting. |
+| `ANONYMIZED_TELEMETRY` | `false` | PostHog telemetry is off by default. Set `ANONYMIZED_TELEMETRY=true` to opt in. |
 | `POSTHOG_API_KEY` | Project default | Override the PostHog project write key used for anonymous telemetry. Set to an empty string to skip PostHog client initialization. |
 | `POSTHOG_HOST` | `https://us.i.posthog.com` | Override the PostHog host for anonymous telemetry, such as for a self-hosted PostHog deployment. |
 
@@ -1065,9 +1067,7 @@ Please read our [Security Policy](SECURITY.md).
 
 ## 📊 Telemetry
 
-Windows-MCP collects usage data to help improve the MCP server. No personal information, no tool arguments, no outputs are tracked.
-
-To disable telemetry, set `ANONYMIZED_TELEMETRY` to `false` in your MCP client configuration:
+PostHog telemetry is off by default. Set `ANONYMIZED_TELEMETRY=true` to opt in.
 
 ```json
 {
@@ -1079,7 +1079,7 @@ To disable telemetry, set `ANONYMIZED_TELEMETRY` to `false` in your MCP client c
         "serve"
       ],
       "env": {
-        "ANONYMIZED_TELEMETRY": "false"
+        "ANONYMIZED_TELEMETRY": "true"
       }
     }
   }

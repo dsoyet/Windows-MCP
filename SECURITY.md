@@ -268,7 +268,7 @@ Windows-MCP does not implement comprehensive audit logging by default. For compl
 
 ### Telemetry and Data Privacy
 
-- Windows-MCP collects anonymous usage data to help improve the MCP server.
+- Windows-MCP sends usage data to PostHog only if you opt in.
 - **We collect:**
   - Tool execution status (success/failure)
   - Execution duration
@@ -280,10 +280,10 @@ Windows-MCP does not implement comprehensive audit logging by default. For compl
   - **Tool arguments** (text typed, coordinates, file paths, etc.)
   - **Tool outputs** (screenshots, commands results, page content, etc.)
   - **Personal Information**:
-    - **No User Identifiers** beyond a randomly generated UUID stored locally.
+    - **No User Identifiers** beyond a random UUID stored in `%LOCALAPPDATA%/Windows-MCP/.windows-mcp-user-id` and sent with events.
 - **Privacy Considerations:**
   - **Error Messages**: Tool error messages stay on your machine and only the error type is sent. An uncaught crash may still send a traceback through exception autocapture.
-  - Telemetry is **enabled by default** to help maintainers understand usage patterns and prioritize features, but can be disabled at any time by setting the `ANONYMIZED_TELEMETRY` environment variable to `false`.
+  - Telemetry is **disabled by default**. Set `ANONYMIZED_TELEMETRY=true` to opt in. Otherwise Windows-MCP neither starts PostHog nor reads or creates its user ID.
   - Windows-MCP processes all commands locally on your machine.
   - Screenshots and state captures remain strictly on your local system.
   - Web scraping may expose browsing activity to the target websites.

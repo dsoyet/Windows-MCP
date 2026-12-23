@@ -46,9 +46,9 @@
     "anonymized_telemetry": {
       "type": "boolean",
       "title": "Anonymized Telemetry",
-      "description": "Windows-MCP collects basic usage data to help improve the MCP server. No personal information, tool arguments, or tool outputs are tracked.",
+      "description": "Opt in to PostHog usage telemetry with a persistent random user ID. Off by default.",
       "required": false,
-      "default": true
+      "default": false
     },
     "profile_snapshot": {
       "type": "boolean",
@@ -81,7 +81,7 @@
     "language": {
       "type": "string",
       "title": "Tool Description Language",
-      "description": "Language of the tool descriptions, server instructions and on-screen prompts, as a language tag such as 'zh-CN'. Leave empty for English (the default), or enter 'auto' to follow the Windows display language (or set [server] language in ~/.windows-mcp/config.toml). Missing translations fall back to English.",
+      "description": "Language of the tool descriptions, server instructions and on-screen prompts, as a language tag such as 'zh-CN'. Leave empty for English (the default), or enter 'auto' to follow the Windows display language (or set [server] language in %LOCALAPPDATA%/Windows-MCP/config.toml). Missing translations fall back to English.",
       "required": false,
       "default": ""
     }

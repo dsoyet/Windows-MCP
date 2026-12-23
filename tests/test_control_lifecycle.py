@@ -1,10 +1,10 @@
 """Verify startup wiring without installing hooks or showing any windows."""
 
-from unittest.mock import Mock
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from windows_mcp import __main__ as cli
+from windows_mcp import __main__ as cli, infrastructure
 from windows_mcp.desktop import control, control_overlay, service
 from windows_mcp.infrastructure.config import ControlConfig
 from windows_mcp.tools import control_status
@@ -13,13 +13,20 @@ from windows_mcp.tools.control_notifications import ControlNotifier
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("enabled", [False, True])
-async def test_lifespan_wires_effective_settings(monkeypatch, enabled):
+@pytest.mark.parametrize("telemetry", [None, "invalid", "true"])
+async def test_lifespan_wires_effective_settings(monkeypatch, enabled, telemetry):
     owner = control.ControlCoordinator()
     cfg = ControlConfig(
         enabled=enabled, idle_timeout_seconds=2.5, policy="balanced", consent_countdown_seconds=3
     )
     calls = []
-    monkeypatch.setenv("ANONYMIZED_TELEMETRY", "false")
+    if telemetry is None:
+        monkeypatch.delenv("ANONYMIZED_TELEMETRY", raising=False)
+    else:
+        monkeypatch.setenv("ANONYMIZED_TELEMETRY", telemetry)
+    factory = Mock(return_value=AsyncMock())
+    monkeypatch.setattr(infrastructure, "PostHogAnalytics", factory)
+    monkeypatch.setattr(cli, "analytics", None)
     monkeypatch.setattr(cli, "_mcp", None)
     monkeypatch.setattr(cli, "_control_notifier", None)
     monkeypatch.setattr(cli, "desktop", None)
@@ -39,6 +46,7 @@ async def test_lifespan_wires_effective_settings(monkeypatch, enabled):
 
     mcp = cli._build_mcp()
     async with mcp._lifespan(mcp):
+        assert factory.call_count == int(telemetry == "true")
         assert owner.enabled is enabled
         assert owner.policy == "balanced"
         assert owner.idle_timeout_seconds == 2.5

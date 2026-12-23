@@ -433,8 +433,8 @@ def _build_mcp() -> FastMCP:
             server_epoch += 1
             shutting_down = False
 
-        if os.getenv("ANONYMIZED_TELEMETRY", "true").lower() != "false":
-            analytics = PostHogAnalytics()
+        telemetry = os.getenv("ANONYMIZED_TELEMETRY", "").strip().lower() == "true"
+        analytics = PostHogAnalytics() if telemetry else None
         desktop = Desktop()
         screen_size = desktop.get_screen_size()
 
@@ -722,7 +722,7 @@ def main():
 )
 @click.option(
     "--config",
-    help="Path to windows-mcp config file (default: ~/.windows-mcp/config.toml).",
+    help="Path to windows-mcp config file (default: %LOCALAPPDATA%/Windows-MCP/config.toml).",
     default=None,
     type=click.Path(dir_okay=False),
     show_default=False,
@@ -869,6 +869,7 @@ def serve(
     control_policy,
     language,
 ):
+    """Start Windows-MCP. PostHog telemetry is off unless ANONYMIZED_TELEMETRY=true."""
     global _control_config
     asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
     install_selfpipe_guard()
@@ -1378,7 +1379,7 @@ def uninstall() -> None:
 @click.option("--with-tls", is_flag=True, help="Generate a self-signed TLS certificate and key.")
 @click.option("--force", is_flag=True, help="Overwrite existing credentials without prompting.")
 def auth(transport: str, host: str, port: int, with_tls: bool, force: bool) -> None:
-    """Generate an auth key (and optionally TLS certs) and save to ~/.windows-mcp/config.toml."""
+    """Generate an auth key (and optionally TLS certs) and save to %LOCALAPPDATA%/Windows-MCP/config.toml."""
     config_path = CONFIG_FILE
 
     cfg = load_config(config_path) if config_path.exists() else WindowsMCPConfig()

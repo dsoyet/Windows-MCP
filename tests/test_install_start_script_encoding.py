@@ -24,7 +24,7 @@ def test_start_script_runs_from_non_ascii_profile_folder(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, profile: str
 ) -> None:
     home = tmp_path / profile
-    config_dir = home / ".windows-mcp"
+    config_dir = home / "AppData" / "Local" / "Windows-MCP"
     start_script = config_dir / "start-server.cmd"
     # Stands in for the server: prints the arguments it was started with.
     fake_server = home / "fake_server.py"

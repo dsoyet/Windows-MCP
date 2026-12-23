@@ -104,8 +104,8 @@ windows-mcp install --transport sse --host 127.0.0.1 --port 8000
 ```
 
 Cette commande crée une tâche planifiée propre à l'utilisateur, nommée `windows-mcp-server`, ainsi qu'un script wrapper dans
-`~/.windows-mcp/start-server.cmd`. Utilisez `windows-mcp uninstall` pour la supprimer. Les journaux sont écrits
-dans `~/.windows-mcp/server.log` et `~/.windows-mcp/server.error.log`.
+`%LOCALAPPDATA%/Windows-MCP/start-server.cmd`. Utilisez `windows-mcp uninstall` pour la supprimer. Les journaux sont écrits
+dans `%LOCALAPPDATA%/Windows-MCP/server.log` et `%LOCALAPPDATA%/Windows-MCP/server.error.log`.
 
 <details>
   <summary>Installation dans Claude Desktop</summary>
@@ -530,8 +530,8 @@ Pour les clients MCP qui utilisent OAuth (par exemple Claude Desktop) au lieu d'
 
 ```shell
 windows-mcp serve --transport streamable-http --host 0.0.0.0 \
-  --ssl-certfile ~/.windows-mcp/cert.pem \
-  --ssl-keyfile  ~/.windows-mcp/key.pem \
+  --ssl-certfile "$LOCALAPPDATA/Windows-MCP/cert.pem" \
+  --ssl-keyfile  "$LOCALAPPDATA/Windows-MCP/key.pem" \
   --oauth-client-id my-client \
   --oauth-client-secret my-secret
 ```
@@ -561,13 +561,13 @@ Le serveur OAuth expose :
 L'inscription dynamique des clients est désactivée. Les URI de redirection doivent être uniquement des adresses de bouclage `http(s)`.
 La clé d'authentification et OAuth peuvent coexister : les deux sont acceptés comme jetons Bearer valides.
 
-### Fichier de configuration (`~/.windows-mcp/config.toml`)
+### Fichier de configuration (`%LOCALAPPDATA%/Windows-MCP/config.toml`)
 
-Au lieu de passer des options à chaque fois, enregistrez votre configuration dans `~/.windows-mcp/config.toml`. Les options de la CLI remplacent toujours les valeurs du fichier de configuration.
+Au lieu de passer des options à chaque fois, enregistrez votre configuration dans `%LOCALAPPDATA%/Windows-MCP/config.toml`. Les options de la CLI remplacent toujours les valeurs du fichier de configuration.
 
 **Ordre de recherche :**
 1. `--config /path/to/config.toml`
-2. `~/.windows-mcp/config.toml`
+2. `%LOCALAPPDATA%/Windows-MCP/config.toml`
 
 **stdio** — local uniquement, aucune sécurité nécessaire :
 ```toml
@@ -594,7 +594,7 @@ transport    = "streamable-http"
 host         = "0.0.0.0"
 port         = 8000
 auth_key     = "your-secret-key"
-ssl_certfile = "cert.pem"   # resolved relative to ~/.windows-mcp/
+ssl_certfile = "cert.pem"   # relative to the config file
 ssl_keyfile  = "key.pem"
 
 [security]
@@ -610,7 +610,7 @@ exclude = ["PowerShell", "Registry"]   # disable specific tools
 Placez les fichiers de certificat et de clé dans le même dossier :
 
 ```
-~/.windows-mcp/
+%LOCALAPPDATA%/Windows-MCP/
 ├── config.toml
 ├── cert.pem
 └── key.pem
@@ -619,10 +619,10 @@ Placez les fichiers de certificat et de clé dans le même dossier :
 Générez un certificat auto-signé directement dans ce dossier :
 
 ```shell
-mkdir -p ~/.windows-mcp
+mkdir -p "$LOCALAPPDATA/Windows-MCP"
 openssl req -x509 -newkey rsa:4096 \
-  -keyout ~/.windows-mcp/key.pem \
-  -out ~/.windows-mcp/cert.pem \
+  -keyout "$LOCALAPPDATA/Windows-MCP/key.pem" \
+  -out "$LOCALAPPDATA/Windows-MCP/cert.pem" \
   -days 365 -nodes
 ```
 
@@ -681,7 +681,7 @@ du menu Démarrer, qu'aucune traduction n'a pu confirmer.
 
 Le contrôle du bureau est activé par défaut avec la stratégie **relaxed** : les actions directes
 sur le bureau sont soumises au contrôle, tandis que les outils d'arrière-plan peuvent s'exécuter pendant que vous utilisez l'ordinateur.
-Configurez-le dans `~/.windows-mcp/config.toml` (ou désactivez-le entièrement avec `enabled = false`) :
+Configurez-le dans `%LOCALAPPDATA%/Windows-MCP/config.toml` (ou désactivez-le entièrement avec `enabled = false`) :
 
 ```toml
 [control]
@@ -780,7 +780,7 @@ et non une détermination de la cause. Windows-MCP ne s'élève pas lui-même.
 
 ### Assistant `auth`
 
-Générez une clé d'authentification et enregistrez une configuration fonctionnelle dans `~/.windows-mcp/config.toml` :
+Générez une clé d'authentification et enregistrez une configuration fonctionnelle dans `%LOCALAPPDATA%/Windows-MCP/config.toml` :
 
 ```shell
 windows-mcp auth
@@ -880,7 +880,7 @@ filtre les lectures transitoires, mais ne peut pas distinguer un échec persista
 
 | Variable | Par défaut | Description |
 |---|---|---|
-| `ANONYMIZED_TELEMETRY` | `true` | Définissez `false` pour désactiver la télémétrie d'utilisation anonyme. Aucune donnée personnelle, aucun argument d'outil ni aucune sortie n'est jamais collecté, quel que soit ce paramètre. |
+| `ANONYMIZED_TELEMETRY` | `false` | La télémétrie PostHog est désactivée par défaut. Pour l’activer, définissez `ANONYMIZED_TELEMETRY=true`. |
 | `POSTHOG_API_KEY` | Project default | Remplace la clé d'écriture du projet PostHog utilisée pour la télémétrie anonyme. Définissez une chaîne vide pour ne pas initialiser le client PostHog. |
 | `POSTHOG_HOST` | `https://us.i.posthog.com` | Remplace l'hôte PostHog utilisé pour la télémétrie anonyme, par exemple pour un déploiement PostHog auto-hébergé. |
 
@@ -1053,9 +1053,7 @@ Lisez notre [politique de sécurité](SECURITY.md).
 
 ## 📊 Télémétrie
 
-Windows-MCP collecte des données d'utilisation pour aider à améliorer le serveur MCP. Aucune information personnelle, aucun argument d'outil et aucune sortie ne sont suivis.
-
-Pour désactiver la télémétrie, définissez `ANONYMIZED_TELEMETRY` sur `false` dans la configuration de votre client MCP :
+La télémétrie PostHog est désactivée par défaut. Pour l’activer, définissez `ANONYMIZED_TELEMETRY=true`.
 
 ```json
 {
@@ -1067,7 +1065,7 @@ Pour désactiver la télémétrie, définissez `ANONYMIZED_TELEMETRY` sur `false
         "serve"
       ],
       "env": {
-        "ANONYMIZED_TELEMETRY": "false"
+        "ANONYMIZED_TELEMETRY": "true"
       }
     }
   }

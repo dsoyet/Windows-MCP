@@ -104,8 +104,8 @@ windows-mcp install --transport sse --host 127.0.0.1 --port 8000
 ```
 
 Эта команда создаёт задачу планировщика заданий для текущего пользователя с именем `windows-mcp-server` и скрипт-обёртку
-`~/.windows-mcp/start-server.cmd`. Чтобы удалить её, используйте `windows-mcp uninstall`. Журналы записываются
-в `~/.windows-mcp/server.log` и `~/.windows-mcp/server.error.log`.
+`%LOCALAPPDATA%/Windows-MCP/start-server.cmd`. Чтобы удалить её, используйте `windows-mcp uninstall`. Журналы записываются
+в `%LOCALAPPDATA%/Windows-MCP/server.log` и `%LOCALAPPDATA%/Windows-MCP/server.error.log`.
 
 <details>
   <summary>Установка в Claude Desktop</summary>
@@ -530,8 +530,8 @@ windows-mcp serve --ssl-certfile cert.pem --ssl-keyfile key.pem
 
 ```shell
 windows-mcp serve --transport streamable-http --host 0.0.0.0 \
-  --ssl-certfile ~/.windows-mcp/cert.pem \
-  --ssl-keyfile  ~/.windows-mcp/key.pem \
+  --ssl-certfile "$LOCALAPPDATA/Windows-MCP/cert.pem" \
+  --ssl-keyfile  "$LOCALAPPDATA/Windows-MCP/key.pem" \
   --oauth-client-id my-client \
   --oauth-client-secret my-secret
 ```
@@ -561,13 +561,13 @@ OAuth-сервер предоставляет:
 Динамическая регистрация клиентов отключена. URI перенаправления должны указывать только на `http(s)` с адресом обратной петли.
 Ключ проверки подлинности и OAuth могут использоваться одновременно — оба принимаются как действительные Bearer-токены.
 
-### Файл конфигурации (`~/.windows-mcp/config.toml`)
+### Файл конфигурации (`%LOCALAPPDATA%/Windows-MCP/config.toml`)
 
-Чтобы не передавать флаги каждый раз, храните конфигурацию в `~/.windows-mcp/config.toml`. Флаги CLI всегда переопределяют значения из файла конфигурации.
+Чтобы не передавать флаги каждый раз, храните конфигурацию в `%LOCALAPPDATA%/Windows-MCP/config.toml`. Флаги CLI всегда переопределяют значения из файла конфигурации.
 
 **Порядок поиска:**
 1. `--config /path/to/config.toml`
-2. `~/.windows-mcp/config.toml`
+2. `%LOCALAPPDATA%/Windows-MCP/config.toml`
 
 **stdio** — только локально, защита не требуется:
 ```toml
@@ -594,7 +594,7 @@ transport    = "streamable-http"
 host         = "0.0.0.0"
 port         = 8000
 auth_key     = "your-secret-key"
-ssl_certfile = "cert.pem"   # resolved relative to ~/.windows-mcp/
+ssl_certfile = "cert.pem"   # relative to the config file
 ssl_keyfile  = "key.pem"
 
 [security]
@@ -610,7 +610,7 @@ exclude = ["PowerShell", "Registry"]   # disable specific tools
 Поместите файлы сертификата и ключа в тот же каталог:
 
 ```
-~/.windows-mcp/
+%LOCALAPPDATA%/Windows-MCP/
 ├── config.toml
 ├── cert.pem
 └── key.pem
@@ -619,10 +619,10 @@ exclude = ["PowerShell", "Registry"]   # disable specific tools
 Создайте самозаверяющий сертификат прямо в этом каталоге:
 
 ```shell
-mkdir -p ~/.windows-mcp
+mkdir -p "$LOCALAPPDATA/Windows-MCP"
 openssl req -x509 -newkey rsa:4096 \
-  -keyout ~/.windows-mcp/key.pem \
-  -out ~/.windows-mcp/cert.pem \
+  -keyout "$LOCALAPPDATA/Windows-MCP/key.pem" \
+  -out "$LOCALAPPDATA/Windows-MCP/cert.pem" \
   -days 365 -nodes
 ```
 
@@ -680,7 +680,7 @@ zh-MO), японского, корейского, испанского, порт
 
 Управление рабочим столом включено по умолчанию с политикой **relaxed**: прямые действия
 на рабочем столе проходят через шлюз, а фоновые инструменты могут работать, пока вы пользуетесь компьютером.
-Настройте его в `~/.windows-mcp/config.toml` (или полностью отключите с помощью `enabled = false`):
+Настройте его в `%LOCALAPPDATA%/Windows-MCP/config.toml` (или полностью отключите с помощью `enabled = false`):
 
 ```toml
 [control]
@@ -779,7 +779,7 @@ Process `list` и Clipboard `get` обходят проверку владени
 
 ### Вспомогательная команда `auth`
 
-Создайте ключ проверки подлинности и сохраните рабочую конфигурацию в `~/.windows-mcp/config.toml`:
+Создайте ключ проверки подлинности и сохраните рабочую конфигурацию в `%LOCALAPPDATA%/Windows-MCP/config.toml`:
 
 ```shell
 windows-mcp auth
@@ -879,7 +879,7 @@ WINDOWS_MCP_EXCLUDE_PROCESSES=Code.exe,Cursor.exe
 
 | Переменная | По умолчанию | Описание |
 |---|---|---|
-| `ANONYMIZED_TELEMETRY` | `true` | Задайте `false`, чтобы отключить анонимную телеметрию использования. Персональные данные, аргументы инструментов и их вывод не собираются никогда, независимо от этого параметра. |
+| `ANONYMIZED_TELEMETRY` | `false` | Телеметрия PostHog по умолчанию отключена. Чтобы включить её, задайте `ANONYMIZED_TELEMETRY=true`. |
 | `POSTHOG_API_KEY` | Project default | Переопределяет ключ записи проекта PostHog, используемый для анонимной телеметрии. Задайте пустую строку, чтобы пропустить инициализацию клиента PostHog. |
 | `POSTHOG_HOST` | `https://us.i.posthog.com` | Переопределяет хост PostHog для анонимной телеметрии, например для собственного развёртывания PostHog. |
 
@@ -1052,9 +1052,7 @@ Get-StartApps | Select-Object Name, AppID
 
 ## 📊 Телеметрия
 
-Windows-MCP собирает данные об использовании, чтобы улучшать MCP-сервер. Персональные данные, аргументы инструментов и их вывод не отслеживаются.
-
-Чтобы отключить телеметрию, задайте для `ANONYMIZED_TELEMETRY` значение `false` в конфигурации MCP-клиента:
+Телеметрия PostHog по умолчанию отключена. Чтобы включить её, задайте `ANONYMIZED_TELEMETRY=true`.
 
 ```json
 {
@@ -1066,7 +1064,7 @@ Windows-MCP собирает данные об использовании, чт�
         "serve"
       ],
       "env": {
-        "ANONYMIZED_TELEMETRY": "false"
+        "ANONYMIZED_TELEMETRY": "true"
       }
     }
   }

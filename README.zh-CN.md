@@ -104,8 +104,8 @@ windows-mcp install --transport sse --host 127.0.0.1 --port 8000
 ```
 
 这会创建一个名为 `windows-mcp-server` 的按用户计划任务，以及一个位于
-`~/.windows-mcp/start-server.cmd` 的包装脚本。使用 `windows-mcp uninstall` 可将其删除。日志写入
-`~/.windows-mcp/server.log` 和 `~/.windows-mcp/server.error.log`。
+`%LOCALAPPDATA%/Windows-MCP/start-server.cmd` 的包装脚本。使用 `windows-mcp uninstall` 可将其删除。日志写入
+`%LOCALAPPDATA%/Windows-MCP/server.log` 和 `%LOCALAPPDATA%/Windows-MCP/server.error.log`。
 
 <details>
   <summary>在 Claude Desktop 中安装</summary>
@@ -530,8 +530,8 @@ windows-mcp serve --ssl-certfile cert.pem --ssl-keyfile key.pem
 
 ```shell
 windows-mcp serve --transport streamable-http --host 0.0.0.0 \
-  --ssl-certfile ~/.windows-mcp/cert.pem \
-  --ssl-keyfile  ~/.windows-mcp/key.pem \
+  --ssl-certfile "$LOCALAPPDATA/Windows-MCP/cert.pem" \
+  --ssl-keyfile  "$LOCALAPPDATA/Windows-MCP/key.pem" \
   --oauth-client-id my-client \
   --oauth-client-secret my-secret
 ```
@@ -561,13 +561,15 @@ OAuth 服务器公开以下端点：
 动态客户端注册已禁用。重定向 URI 只能是环回地址的 `http(s)`。
 身份验证密钥与 OAuth 可以同时使用——两者都会被视为有效的 Bearer 令牌。
 
-### 配置文件（`~/.windows-mcp/config.toml`）
+### 配置文件（`%LOCALAPPDATA%/Windows-MCP/config.toml`）
 
-无需每次都传递标志，可将配置保存在 `~/.windows-mcp/config.toml` 中。CLI 标志始终会覆盖配置文件中的值。
+不会自动迁移、删除或覆盖主目录中的旧文件。可用 `--config` 指定其他 TOML 文件。后台日志、启动脚本和启用遥测后生成的 PostHog 标识仍位于 `%LOCALAPPDATA%/Windows-MCP`。
+
+无需每次都传递标志，可将配置保存在 `%LOCALAPPDATA%/Windows-MCP/config.toml` 中。CLI 标志始终会覆盖配置文件中的值。
 
 **搜索顺序：**
 1. `--config /path/to/config.toml`
-2. `~/.windows-mcp/config.toml`
+2. `%LOCALAPPDATA%/Windows-MCP/config.toml`
 
 **stdio** — 仅限本地，无需安全设置：
 ```toml
@@ -594,7 +596,7 @@ transport    = "streamable-http"
 host         = "0.0.0.0"
 port         = 8000
 auth_key     = "your-secret-key"
-ssl_certfile = "cert.pem"   # resolved relative to ~/.windows-mcp/
+ssl_certfile = "cert.pem"   # relative to the config file
 ssl_keyfile  = "key.pem"
 
 [security]
@@ -610,7 +612,7 @@ exclude = ["PowerShell", "Registry"]   # disable specific tools
 将证书和密钥文件放在同一目录中：
 
 ```
-~/.windows-mcp/
+%LOCALAPPDATA%/Windows-MCP/
 ├── config.toml
 ├── cert.pem
 └── key.pem
@@ -619,10 +621,10 @@ exclude = ["PowerShell", "Registry"]   # disable specific tools
 直接在该目录中生成自签名证书：
 
 ```shell
-mkdir -p ~/.windows-mcp
+mkdir -p "$LOCALAPPDATA/Windows-MCP"
 openssl req -x509 -newkey rsa:4096 \
-  -keyout ~/.windows-mcp/key.pem \
-  -out ~/.windows-mcp/cert.pem \
+  -keyout "$LOCALAPPDATA/Windows-MCP/key.pem" \
+  -out "$LOCALAPPDATA/Windows-MCP/cert.pem" \
   -days 365 -nodes
 ```
 
@@ -657,7 +659,7 @@ language = "auto"   # default is "en"; "auto" follows the Windows display langua
 
 ### 桌面控制
 
-桌面控制默认启用，并采用 **relaxed** 策略：直接的桌面操作受控制权限制，而后台工具可以在你使用计算机时运行。可在 `~/.windows-mcp/config.toml` 中进行配置（或使用 `enabled = false` 完全禁用）：
+桌面控制默认启用，并采用 **relaxed** 策略：直接的桌面操作受控制权限制，而后台工具可以在你使用计算机时运行。可在 `%LOCALAPPDATA%/Windows-MCP/config.toml` 中进行配置（或使用 `enabled = false` 完全禁用）：
 
 ```toml
 [control]
@@ -707,7 +709,7 @@ windows-mcp serve --control-policy strict
 
 ### `auth` 帮助命令
 
-生成身份验证密钥并将可用的配置保存到 `~/.windows-mcp/config.toml`：
+生成身份验证密钥并将可用的配置保存到 `%LOCALAPPDATA%/Windows-MCP/config.toml`：
 
 ```shell
 windows-mcp auth
@@ -802,7 +804,7 @@ WINDOWS_MCP_EXCLUDE_PROCESSES=Code.exe,Cursor.exe
 
 | 变量 | 默认值 | 说明 |
 |---|---|---|
-| `ANONYMIZED_TELEMETRY` | `true` | 设置为 `false` 可禁用匿名使用情况遥测。无论此设置如何，都绝不会收集个人数据、工具参数或输出。 |
+| `ANONYMIZED_TELEMETRY` | `false` | PostHog 遥测默认关闭。仅在设置 `ANONYMIZED_TELEMETRY=true` 时启用。 |
 | `POSTHOG_API_KEY` | Project default | 覆盖用于匿名遥测的 PostHog 项目写入密钥。设置为空字符串可跳过 PostHog 客户端初始化。 |
 | `POSTHOG_HOST` | `https://us.i.posthog.com` | 覆盖用于匿名遥测的 PostHog 主机，例如用于自托管的 PostHog 部署。 |
 
@@ -966,9 +968,7 @@ Get-StartApps | Select-Object Name, AppID
 
 ## 📊 遥测
 
-Windows-MCP 会收集使用情况数据，以帮助改进 MCP 服务器。不会跟踪任何个人信息、工具参数或输出。
-
-若要禁用遥测，请在 MCP 客户端配置中将 `ANONYMIZED_TELEMETRY` 设置为 `false`：
+PostHog 遥测默认关闭。仅在设置 `ANONYMIZED_TELEMETRY=true` 时启用。
 
 ```json
 {
@@ -980,7 +980,7 @@ Windows-MCP 会收集使用情况数据，以帮助改进 MCP 服务器。不会
         "serve"
       ],
       "env": {
-        "ANONYMIZED_TELEMETRY": "false"
+        "ANONYMIZED_TELEMETRY": "true"
       }
     }
   }

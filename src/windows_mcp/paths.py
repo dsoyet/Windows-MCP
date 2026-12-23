@@ -1,4 +1,4 @@
-"""Resolve Claude Desktop data directories across installation types.
+"""Resolve Windows-MCP and Claude Desktop data directories.
 
 When Claude Desktop is installed as a Windows Package App (MSIX, e.g. via
 Microsoft Store), Windows virtualizes ``%APPDATA%`` into a per-package
@@ -18,6 +18,8 @@ import logging
 import os
 
 logger = logging.getLogger(__name__)
+
+CONFIG_DIR = Path(os.getenv("LOCALAPPDATA") or Path.home() / "AppData" / "Local") / "Windows-MCP"
 
 # Known MSIX package-family prefix for Claude Desktop.  The suffix after the
 # underscore is a publisher-id hash that is stable across versions.
