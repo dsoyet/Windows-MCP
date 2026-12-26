@@ -20,14 +20,13 @@ import msvcrt
 import os
 import shutil
 import sys
+import tempfile
 import time
 from contextlib import contextmanager
 from types import ModuleType
 from typing import Iterator, Optional
 
 import comtypes.client
-
-from windows_mcp.paths import CONFIG_DIR
 
 # Errors that importing a corrupted comtypes.gen module can raise:
 #   ImportError     - missing module or name (half-written cache, or comtypes'
@@ -47,7 +46,7 @@ _CORRUPT_CACHE_ERRORS: tuple[type[Exception], ...] = (
 )
 
 _LOCK_PATH: str = os.path.join(
-    CONFIG_DIR,
+    tempfile.gettempdir(),
     "comtypes-gen-%s.lock" % hashlib.md5(sys.prefix.encode("utf-8")).hexdigest(),
 )
 
@@ -75,7 +74,6 @@ def comtypes_cache_lock(timeout: float = _LOCK_TIMEOUT_SECONDS) -> Iterator[None
         OSError: For locking failures that are not lock contention (e.g. an
             invalid handle); re-raised immediately.
     """
-    CONFIG_DIR.mkdir(parents=True, exist_ok=True)
     fd = os.open(_LOCK_PATH, os.O_CREAT | os.O_RDWR)
     deadline = time.monotonic() + timeout
     try:
