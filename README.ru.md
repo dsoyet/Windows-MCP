@@ -104,8 +104,8 @@ windows-mcp install --transport sse --host 127.0.0.1 --port 8000
 ```
 
 Эта команда создаёт задачу планировщика заданий для текущего пользователя с именем `windows-mcp-server` и скрипт-обёртку
-`%LOCALAPPDATA%/Windows-MCP/start-server.cmd`. Чтобы удалить её, используйте `windows-mcp uninstall`. Журналы записываются
-в `%LOCALAPPDATA%/Windows-MCP/server.log` и `%LOCALAPPDATA%/Windows-MCP/server.error.log`.
+`%XDG_CONFIG_HOME%/mcplink/start-server.cmd`. Чтобы удалить её, используйте `windows-mcp uninstall`. Журналы записываются
+в `%XDG_CONFIG_HOME%/mcplink/server.log` и `%XDG_CONFIG_HOME%/mcplink/server.error.log`.
 
 <details>
   <summary>Установка в Claude Desktop</summary>
@@ -530,8 +530,8 @@ windows-mcp serve --ssl-certfile cert.pem --ssl-keyfile key.pem
 
 ```shell
 windows-mcp serve --transport streamable-http --host 0.0.0.0 \
-  --ssl-certfile "$LOCALAPPDATA/Windows-MCP/cert.pem" \
-  --ssl-keyfile  "$LOCALAPPDATA/Windows-MCP/key.pem" \
+  --ssl-certfile "$XDG_CONFIG_HOME/mcplink/cert.pem" \
+  --ssl-keyfile  "$XDG_CONFIG_HOME/mcplink/key.pem" \
   --oauth-client-id my-client \
   --oauth-client-secret my-secret
 ```
@@ -561,13 +561,13 @@ OAuth-сервер предоставляет:
 Динамическая регистрация клиентов отключена. URI перенаправления должны указывать только на `http(s)` с адресом обратной петли.
 Ключ проверки подлинности и OAuth могут использоваться одновременно — оба принимаются как действительные Bearer-токены.
 
-### Файл конфигурации (`%LOCALAPPDATA%/Windows-MCP/config.toml`)
+### Файл конфигурации (`%XDG_CONFIG_HOME%/mcplink/config.toml`)
 
-Чтобы не передавать флаги каждый раз, храните конфигурацию в `%LOCALAPPDATA%/Windows-MCP/config.toml`. Флаги CLI всегда переопределяют значения из файла конфигурации.
+Чтобы не передавать флаги каждый раз, храните конфигурацию в `%XDG_CONFIG_HOME%/mcplink/config.toml`. Флаги CLI всегда переопределяют значения из файла конфигурации.
 
 **Порядок поиска:**
 1. `--config /path/to/config.toml`
-2. `%LOCALAPPDATA%/Windows-MCP/config.toml`
+2. `%XDG_CONFIG_HOME%/mcplink/config.toml`
 
 **stdio** — только локально, защита не требуется:
 ```toml
@@ -610,7 +610,7 @@ exclude = ["PowerShell", "Registry"]   # disable specific tools
 Поместите файлы сертификата и ключа в тот же каталог:
 
 ```
-%LOCALAPPDATA%/Windows-MCP/
+%XDG_CONFIG_HOME%/mcplink/
 ├── config.toml
 ├── cert.pem
 └── key.pem
@@ -619,10 +619,10 @@ exclude = ["PowerShell", "Registry"]   # disable specific tools
 Создайте самозаверяющий сертификат прямо в этом каталоге:
 
 ```shell
-mkdir -p "$LOCALAPPDATA/Windows-MCP"
+mkdir -p "$XDG_CONFIG_HOME/mcplink"
 openssl req -x509 -newkey rsa:4096 \
-  -keyout "$LOCALAPPDATA/Windows-MCP/key.pem" \
-  -out "$LOCALAPPDATA/Windows-MCP/cert.pem" \
+  -keyout "$XDG_CONFIG_HOME/mcplink/key.pem" \
+  -out "$XDG_CONFIG_HOME/mcplink/cert.pem" \
   -days 365 -nodes
 ```
 
@@ -680,7 +680,7 @@ zh-MO), японского, корейского, испанского, порт
 
 Управление рабочим столом включено по умолчанию с политикой **relaxed**: прямые действия
 на рабочем столе проходят через шлюз, а фоновые инструменты могут работать, пока вы пользуетесь компьютером.
-Настройте его в `%LOCALAPPDATA%/Windows-MCP/config.toml` (или полностью отключите с помощью `enabled = false`):
+Настройте его в `%XDG_CONFIG_HOME%/mcplink/config.toml` (или полностью отключите с помощью `enabled = false`):
 
 ```toml
 [control]
@@ -779,7 +779,7 @@ Process `list` и Clipboard `get` обходят проверку владени
 
 ### Вспомогательная команда `auth`
 
-Создайте ключ проверки подлинности и сохраните рабочую конфигурацию в `%LOCALAPPDATA%/Windows-MCP/config.toml`:
+Создайте ключ проверки подлинности и сохраните рабочую конфигурацию в `%XDG_CONFIG_HOME%/mcplink/config.toml`:
 
 ```shell
 windows-mcp auth

@@ -280,7 +280,7 @@ Windows-MCP does not implement comprehensive audit logging by default. For compl
   - **Tool arguments** (text typed, coordinates, file paths, etc.)
   - **Tool outputs** (screenshots, commands results, page content, etc.)
   - **Personal Information**:
-    - **No User Identifiers** beyond a random UUID stored in `%LOCALAPPDATA%/Windows-MCP/.windows-mcp-user-id` and sent with events.
+    - **No User Identifiers** beyond a random UUID stored in `%XDG_CONFIG_HOME%/mcplink/.windows-mcp-user-id` and sent with events.
 - **Privacy Considerations:**
   - **Error Messages**: Tool error messages stay on your machine and only the error type is sent. An uncaught crash may still send a traceback through exception autocapture.
   - Telemetry is **disabled by default**. Set `ANONYMIZED_TELEMETRY=true` to opt in. Otherwise Windows-MCP neither starts PostHog nor reads or creates its user ID.

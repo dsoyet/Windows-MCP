@@ -722,7 +722,7 @@ def main():
 )
 @click.option(
     "--config",
-    help="Path to windows-mcp config file (default: %LOCALAPPDATA%/Windows-MCP/config.toml).",
+    help="Path to windows-mcp config file (default: %XDG_CONFIG_HOME%/mcplink/config.toml).",
     default=None,
     type=click.Path(dir_okay=False),
     show_default=False,
@@ -1379,7 +1379,7 @@ def uninstall() -> None:
 @click.option("--with-tls", is_flag=True, help="Generate a self-signed TLS certificate and key.")
 @click.option("--force", is_flag=True, help="Overwrite existing credentials without prompting.")
 def auth(transport: str, host: str, port: int, with_tls: bool, force: bool) -> None:
-    """Generate an auth key (and optionally TLS certs) and save to %LOCALAPPDATA%/Windows-MCP/config.toml."""
+    """Generate an auth key (and optionally TLS certs) and save to %XDG_CONFIG_HOME%/mcplink/config.toml."""
     config_path = CONFIG_FILE
 
     cfg = load_config(config_path) if config_path.exists() else WindowsMCPConfig()

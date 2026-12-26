@@ -104,8 +104,8 @@ windows-mcp install --transport sse --host 127.0.0.1 --port 8000
 ```
 
 이 명령은 사용자별 예약된 작업 `windows-mcp-server`와 래퍼 스크립트
-`%LOCALAPPDATA%/Windows-MCP/start-server.cmd`를 만듭니다. 제거하려면 `windows-mcp uninstall`을 사용합니다. 로그는
-`%LOCALAPPDATA%/Windows-MCP/server.log`와 `%LOCALAPPDATA%/Windows-MCP/server.error.log`에 기록됩니다.
+`%XDG_CONFIG_HOME%/mcplink/start-server.cmd`를 만듭니다. 제거하려면 `windows-mcp uninstall`을 사용합니다. 로그는
+`%XDG_CONFIG_HOME%/mcplink/server.log`와 `%XDG_CONFIG_HOME%/mcplink/server.error.log`에 기록됩니다.
 
 <details>
   <summary>Claude Desktop에 설치</summary>
@@ -530,8 +530,8 @@ windows-mcp serve --ssl-certfile cert.pem --ssl-keyfile key.pem
 
 ```shell
 windows-mcp serve --transport streamable-http --host 0.0.0.0 \
-  --ssl-certfile "$LOCALAPPDATA/Windows-MCP/cert.pem" \
-  --ssl-keyfile  "$LOCALAPPDATA/Windows-MCP/key.pem" \
+  --ssl-certfile "$XDG_CONFIG_HOME/mcplink/cert.pem" \
+  --ssl-keyfile  "$XDG_CONFIG_HOME/mcplink/key.pem" \
   --oauth-client-id my-client \
   --oauth-client-secret my-secret
 ```
@@ -561,13 +561,13 @@ OAuth 서버는 다음을 제공합니다.
 동적 클라이언트 등록은 비활성화되어 있습니다. 리디렉션 URI는 루프백 `http(s)`만 허용됩니다.
 인증 키와 OAuth를 함께 사용할 수 있으며, 둘 다 유효한 Bearer 토큰으로 허용됩니다.
 
-### 구성 파일(`%LOCALAPPDATA%/Windows-MCP/config.toml`)
+### 구성 파일(`%XDG_CONFIG_HOME%/mcplink/config.toml`)
 
-매번 플래그를 전달하는 대신 구성을 `%LOCALAPPDATA%/Windows-MCP/config.toml`에 저장합니다. CLI 플래그는 항상 구성 파일 값보다 우선합니다.
+매번 플래그를 전달하는 대신 구성을 `%XDG_CONFIG_HOME%/mcplink/config.toml`에 저장합니다. CLI 플래그는 항상 구성 파일 값보다 우선합니다.
 
 **검색 순서:**
 1. `--config /path/to/config.toml`
-2. `%LOCALAPPDATA%/Windows-MCP/config.toml`
+2. `%XDG_CONFIG_HOME%/mcplink/config.toml`
 
 **stdio** — 로컬 전용, 보안 설정 불필요:
 ```toml
@@ -610,7 +610,7 @@ exclude = ["PowerShell", "Registry"]   # disable specific tools
 인증서 파일과 키 파일을 같은 디렉터리에 둡니다.
 
 ```
-%LOCALAPPDATA%/Windows-MCP/
+%XDG_CONFIG_HOME%/mcplink/
 ├── config.toml
 ├── cert.pem
 └── key.pem
@@ -619,10 +619,10 @@ exclude = ["PowerShell", "Registry"]   # disable specific tools
 자체 서명 인증서를 해당 디렉터리에 바로 생성합니다.
 
 ```shell
-mkdir -p "$LOCALAPPDATA/Windows-MCP"
+mkdir -p "$XDG_CONFIG_HOME/mcplink"
 openssl req -x509 -newkey rsa:4096 \
-  -keyout "$LOCALAPPDATA/Windows-MCP/key.pem" \
-  -out "$LOCALAPPDATA/Windows-MCP/cert.pem" \
+  -keyout "$XDG_CONFIG_HOME/mcplink/key.pem" \
+  -out "$XDG_CONFIG_HOME/mcplink/cert.pem" \
   -days 365 -nodes
 ```
 
@@ -677,7 +677,7 @@ Windows 화면 이름에 대한 수정을 환영합니다.
 
 바탕 화면 제어는 기본적으로 **relaxed** 정책으로 활성화되어 있습니다. 직접적인 바탕 화면 동작은
 게이트를 거치고, 백그라운드 도구는 사용자가 컴퓨터를 사용하는 동안에도 실행될 수 있습니다.
-`%LOCALAPPDATA%/Windows-MCP/config.toml`에서 구성합니다(`enabled = false`로 완전히 비활성화할 수도 있음).
+`%XDG_CONFIG_HOME%/mcplink/config.toml`에서 구성합니다(`enabled = false`로 완전히 비활성화할 수도 있음).
 
 ```toml
 [control]
@@ -768,7 +768,7 @@ Windows가 `SetCursorPos`를 거부하면 입력 도구는 성공을 보고하�
 
 ### `auth` 도우미
 
-인증 키를 생성하고 동작하는 구성을 `%LOCALAPPDATA%/Windows-MCP/config.toml`에 저장합니다.
+인증 키를 생성하고 동작하는 구성을 `%XDG_CONFIG_HOME%/mcplink/config.toml`에 저장합니다.
 
 ```shell
 windows-mcp auth

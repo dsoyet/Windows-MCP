@@ -104,8 +104,8 @@ windows-mcp install --transport sse --host 127.0.0.1 --port 8000
 ```
 
 Isso cria uma Tarefa Agendada por usuário chamada `windows-mcp-server` e um script wrapper em
-`%LOCALAPPDATA%/Windows-MCP/start-server.cmd`. Use `windows-mcp uninstall` para removê-la. Os logs são gravados
-em `%LOCALAPPDATA%/Windows-MCP/server.log` e `%LOCALAPPDATA%/Windows-MCP/server.error.log`.
+`%XDG_CONFIG_HOME%/mcplink/start-server.cmd`. Use `windows-mcp uninstall` para removê-la. Os logs são gravados
+em `%XDG_CONFIG_HOME%/mcplink/server.log` e `%XDG_CONFIG_HOME%/mcplink/server.error.log`.
 
 <details>
   <summary>Instalar no Claude Desktop</summary>
@@ -530,8 +530,8 @@ Para clientes MCP que usam OAuth (por exemplo, o Claude Desktop) em vez de uma c
 
 ```shell
 windows-mcp serve --transport streamable-http --host 0.0.0.0 \
-  --ssl-certfile "$LOCALAPPDATA/Windows-MCP/cert.pem" \
-  --ssl-keyfile  "$LOCALAPPDATA/Windows-MCP/key.pem" \
+  --ssl-certfile "$XDG_CONFIG_HOME/mcplink/cert.pem" \
+  --ssl-keyfile  "$XDG_CONFIG_HOME/mcplink/key.pem" \
   --oauth-client-id my-client \
   --oauth-client-secret my-secret
 ```
@@ -561,13 +561,13 @@ O servidor OAuth expõe:
 O registro dinâmico de clientes está desativado. Os URIs de redirecionamento precisam ser somente `http(s)` de loopback.
 A chave de autenticação e o OAuth podem coexistir — ambos são aceitos como tokens Bearer válidos.
 
-### Arquivo de configuração (`%LOCALAPPDATA%/Windows-MCP/config.toml`)
+### Arquivo de configuração (`%XDG_CONFIG_HOME%/mcplink/config.toml`)
 
-Em vez de passar as opções toda vez, armazene sua configuração em `%LOCALAPPDATA%/Windows-MCP/config.toml`. As opções da CLI sempre substituem os valores do arquivo de configuração.
+Em vez de passar as opções toda vez, armazene sua configuração em `%XDG_CONFIG_HOME%/mcplink/config.toml`. As opções da CLI sempre substituem os valores do arquivo de configuração.
 
 **Ordem de pesquisa:**
 1. `--config /path/to/config.toml`
-2. `%LOCALAPPDATA%/Windows-MCP/config.toml`
+2. `%XDG_CONFIG_HOME%/mcplink/config.toml`
 
 **stdio** — somente local, sem necessidade de segurança:
 ```toml
@@ -610,7 +610,7 @@ exclude = ["PowerShell", "Registry"]   # disable specific tools
 Coloque os arquivos de certificado e de chave no mesmo diretório:
 
 ```
-%LOCALAPPDATA%/Windows-MCP/
+%XDG_CONFIG_HOME%/mcplink/
 ├── config.toml
 ├── cert.pem
 └── key.pem
@@ -619,10 +619,10 @@ Coloque os arquivos de certificado e de chave no mesmo diretório:
 Gere um certificado autoassinado diretamente nesse diretório:
 
 ```shell
-mkdir -p "$LOCALAPPDATA/Windows-MCP"
+mkdir -p "$XDG_CONFIG_HOME/mcplink"
 openssl req -x509 -newkey rsa:4096 \
-  -keyout "$LOCALAPPDATA/Windows-MCP/key.pem" \
-  -out "$LOCALAPPDATA/Windows-MCP/cert.pem" \
+  -keyout "$XDG_CONFIG_HOME/mcplink/key.pem" \
+  -out "$XDG_CONFIG_HOME/mcplink/cert.pem" \
   -days 365 -nodes
 ```
 
@@ -680,7 +680,7 @@ que nenhuma tradução conseguiu confirmar.
 
 O controle da área de trabalho vem habilitado por padrão com a política **relaxed**: as ações diretas
 na área de trabalho passam pelo controle de acesso, enquanto as ferramentas em segundo plano podem ser executadas enquanto você usa o computador.
-Configure-o em `%LOCALAPPDATA%/Windows-MCP/config.toml` (ou desative-o completamente com `enabled = false`):
+Configure-o em `%XDG_CONFIG_HOME%/mcplink/config.toml` (ou desative-o completamente com `enabled = false`):
 
 ```toml
 [control]
@@ -779,7 +779,7 @@ de diagnóstico, não uma determinação da causa. O Windows-MCP não eleva os p
 
 ### Auxiliar `auth`
 
-Gere uma chave de autenticação e salve uma configuração funcional em `%LOCALAPPDATA%/Windows-MCP/config.toml`:
+Gere uma chave de autenticação e salve uma configuração funcional em `%XDG_CONFIG_HOME%/mcplink/config.toml`:
 
 ```shell
 windows-mcp auth

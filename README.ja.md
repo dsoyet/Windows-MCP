@@ -103,7 +103,7 @@ windows-mcp install
 windows-mcp install --transport sse --host 127.0.0.1 --port 8000
 ```
 
-これにより、`windows-mcp-server` という名前のユーザーごとのスケジュールされたタスクと、`%LOCALAPPDATA%/Windows-MCP/start-server.cmd` にあるラッパー スクリプトが作成されます。削除するには `windows-mcp uninstall` を使用します。ログは`%LOCALAPPDATA%/Windows-MCP/server.log` と `%LOCALAPPDATA%/Windows-MCP/server.error.log` に書き込まれます。
+これにより、`windows-mcp-server` という名前のユーザーごとのスケジュールされたタスクと、`%XDG_CONFIG_HOME%/mcplink/start-server.cmd` にあるラッパー スクリプトが作成されます。削除するには `windows-mcp uninstall` を使用します。ログは`%XDG_CONFIG_HOME%/mcplink/server.log` と `%XDG_CONFIG_HOME%/mcplink/server.error.log` に書き込まれます。
 
 <details>
   <summary>Claude Desktop にインストールする</summary>
@@ -528,8 +528,8 @@ windows-mcp serve --ssl-certfile cert.pem --ssl-keyfile key.pem
 
 ```shell
 windows-mcp serve --transport streamable-http --host 0.0.0.0 \
-  --ssl-certfile "$LOCALAPPDATA/Windows-MCP/cert.pem" \
-  --ssl-keyfile  "$LOCALAPPDATA/Windows-MCP/key.pem" \
+  --ssl-certfile "$XDG_CONFIG_HOME/mcplink/cert.pem" \
+  --ssl-keyfile  "$XDG_CONFIG_HOME/mcplink/key.pem" \
   --oauth-client-id my-client \
   --oauth-client-secret my-secret
 ```
@@ -559,13 +559,13 @@ OAuth サーバーは次のエンドポイントを公開します:
 動的クライアント登録は無効です。リダイレクト URI はループバックの `http(s)` のみ使用できます。
 認証キーと OAuth は併用できます。どちらも有効な Bearer トークンとして受け付けられます。
 
-### 構成ファイル (`%LOCALAPPDATA%/Windows-MCP/config.toml`)
+### 構成ファイル (`%XDG_CONFIG_HOME%/mcplink/config.toml`)
 
-毎回フラグを渡す代わりに、構成を `%LOCALAPPDATA%/Windows-MCP/config.toml` に保存できます。CLI フラグは常に構成ファイルの値より優先されます。
+毎回フラグを渡す代わりに、構成を `%XDG_CONFIG_HOME%/mcplink/config.toml` に保存できます。CLI フラグは常に構成ファイルの値より優先されます。
 
 **検索順序:**
 1. `--config /path/to/config.toml`
-2. `%LOCALAPPDATA%/Windows-MCP/config.toml`
+2. `%XDG_CONFIG_HOME%/mcplink/config.toml`
 
 **stdio** — ローカルのみ。セキュリティ設定は不要です:
 ```toml
@@ -608,7 +608,7 @@ exclude = ["PowerShell", "Registry"]   # disable specific tools
 証明書ファイルとキー ファイルを同じディレクトリに配置します:
 
 ```
-%LOCALAPPDATA%/Windows-MCP/
+%XDG_CONFIG_HOME%/mcplink/
 ├── config.toml
 ├── cert.pem
 └── key.pem
@@ -617,10 +617,10 @@ exclude = ["PowerShell", "Registry"]   # disable specific tools
 自己署名証明書をそのディレクトリに直接生成します:
 
 ```shell
-mkdir -p "$LOCALAPPDATA/Windows-MCP"
+mkdir -p "$XDG_CONFIG_HOME/mcplink"
 openssl req -x509 -newkey rsa:4096 \
-  -keyout "$LOCALAPPDATA/Windows-MCP/key.pem" \
-  -out "$LOCALAPPDATA/Windows-MCP/cert.pem" \
+  -keyout "$XDG_CONFIG_HOME/mcplink/key.pem" \
+  -out "$XDG_CONFIG_HOME/mcplink/cert.pem" \
   -days 365 -nodes
 ```
 
@@ -656,7 +656,7 @@ language = "auto"   # default is "en"; "auto" follows the Windows display langua
 ### デスクトップの制御
 
 デスクトップの制御は、既定で **relaxed** ポリシーで有効になっています。デスクトップを直接操作する操作はゲートの対象となり、バックグラウンドのツールはユーザーがコンピューターを使用している間も実行できます。
-`%LOCALAPPDATA%/Windows-MCP/config.toml` で構成します (`enabled = false` で完全に無効にすることもできます):
+`%XDG_CONFIG_HOME%/mcplink/config.toml` で構成します (`enabled = false` で完全に無効にすることもできます):
 
 ```toml
 [control]
@@ -708,7 +708,7 @@ Windows が `SetCursorPos` を拒否した場合、入力ツールは成功を�
 
 ### `auth` ヘルパー
 
-認証キーを生成し、動作する構成を `%LOCALAPPDATA%/Windows-MCP/config.toml` に保存します:
+認証キーを生成し、動作する構成を `%XDG_CONFIG_HOME%/mcplink/config.toml` に保存します:
 
 ```shell
 windows-mcp auth

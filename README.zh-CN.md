@@ -104,8 +104,8 @@ windows-mcp install --transport sse --host 127.0.0.1 --port 8000
 ```
 
 这会创建一个名为 `windows-mcp-server` 的按用户计划任务，以及一个位于
-`%LOCALAPPDATA%/Windows-MCP/start-server.cmd` 的包装脚本。使用 `windows-mcp uninstall` 可将其删除。日志写入
-`%LOCALAPPDATA%/Windows-MCP/server.log` 和 `%LOCALAPPDATA%/Windows-MCP/server.error.log`。
+`%XDG_CONFIG_HOME%/mcplink/start-server.cmd` 的包装脚本。使用 `windows-mcp uninstall` 可将其删除。日志写入
+`%XDG_CONFIG_HOME%/mcplink/server.log` 和 `%XDG_CONFIG_HOME%/mcplink/server.error.log`。
 
 <details>
   <summary>在 Claude Desktop 中安装</summary>
@@ -530,8 +530,8 @@ windows-mcp serve --ssl-certfile cert.pem --ssl-keyfile key.pem
 
 ```shell
 windows-mcp serve --transport streamable-http --host 0.0.0.0 \
-  --ssl-certfile "$LOCALAPPDATA/Windows-MCP/cert.pem" \
-  --ssl-keyfile  "$LOCALAPPDATA/Windows-MCP/key.pem" \
+  --ssl-certfile "$XDG_CONFIG_HOME/mcplink/cert.pem" \
+  --ssl-keyfile  "$XDG_CONFIG_HOME/mcplink/key.pem" \
   --oauth-client-id my-client \
   --oauth-client-secret my-secret
 ```
@@ -561,15 +561,15 @@ OAuth 服务器公开以下端点：
 动态客户端注册已禁用。重定向 URI 只能是环回地址的 `http(s)`。
 身份验证密钥与 OAuth 可以同时使用——两者都会被视为有效的 Bearer 令牌。
 
-### 配置文件（`%LOCALAPPDATA%/Windows-MCP/config.toml`）
+### 配置文件（`%XDG_CONFIG_HOME%/mcplink/config.toml`）
 
-不会自动迁移、删除或覆盖主目录中的旧文件。可用 `--config` 指定其他 TOML 文件。后台日志、启动脚本和启用遥测后生成的 PostHog 标识仍位于 `%LOCALAPPDATA%/Windows-MCP`。
+未设置 `XDG_CONFIG_HOME` 时，默认目录为 `%APPDATA%/mcplink`。不会自动迁移、删除或覆盖旧目录中的文件。可用 `--config` 指定其他 TOML 文件。后台日志、启动脚本和启用遥测后生成的 PostHog 标识仍位于 `%XDG_CONFIG_HOME%/mcplink`。
 
-无需每次都传递标志，可将配置保存在 `%LOCALAPPDATA%/Windows-MCP/config.toml` 中。CLI 标志始终会覆盖配置文件中的值。
+无需每次都传递标志，可将配置保存在 `%XDG_CONFIG_HOME%/mcplink/config.toml` 中。CLI 标志始终会覆盖配置文件中的值。
 
 **搜索顺序：**
 1. `--config /path/to/config.toml`
-2. `%LOCALAPPDATA%/Windows-MCP/config.toml`
+2. `%XDG_CONFIG_HOME%/mcplink/config.toml`
 
 **stdio** — 仅限本地，无需安全设置：
 ```toml
@@ -612,7 +612,7 @@ exclude = ["PowerShell", "Registry"]   # disable specific tools
 将证书和密钥文件放在同一目录中：
 
 ```
-%LOCALAPPDATA%/Windows-MCP/
+%XDG_CONFIG_HOME%/mcplink/
 ├── config.toml
 ├── cert.pem
 └── key.pem
@@ -621,10 +621,10 @@ exclude = ["PowerShell", "Registry"]   # disable specific tools
 直接在该目录中生成自签名证书：
 
 ```shell
-mkdir -p "$LOCALAPPDATA/Windows-MCP"
+mkdir -p "$XDG_CONFIG_HOME/mcplink"
 openssl req -x509 -newkey rsa:4096 \
-  -keyout "$LOCALAPPDATA/Windows-MCP/key.pem" \
-  -out "$LOCALAPPDATA/Windows-MCP/cert.pem" \
+  -keyout "$XDG_CONFIG_HOME/mcplink/key.pem" \
+  -out "$XDG_CONFIG_HOME/mcplink/cert.pem" \
   -days 365 -nodes
 ```
 
@@ -659,7 +659,7 @@ language = "auto"   # default is "en"; "auto" follows the Windows display langua
 
 ### 桌面控制
 
-桌面控制默认启用，并采用 **relaxed** 策略：直接的桌面操作受控制权限制，而后台工具可以在你使用计算机时运行。可在 `%LOCALAPPDATA%/Windows-MCP/config.toml` 中进行配置（或使用 `enabled = false` 完全禁用）：
+桌面控制默认启用，并采用 **relaxed** 策略：直接的桌面操作受控制权限制，而后台工具可以在你使用计算机时运行。可在 `%XDG_CONFIG_HOME%/mcplink/config.toml` 中进行配置（或使用 `enabled = false` 完全禁用）：
 
 ```toml
 [control]
@@ -709,7 +709,7 @@ windows-mcp serve --control-policy strict
 
 ### `auth` 帮助命令
 
-生成身份验证密钥并将可用的配置保存到 `%LOCALAPPDATA%/Windows-MCP/config.toml`：
+生成身份验证密钥并将可用的配置保存到 `%XDG_CONFIG_HOME%/mcplink/config.toml`：
 
 ```shell
 windows-mcp auth

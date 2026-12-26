@@ -30,7 +30,7 @@ PATTERNS = [
     r"\b(?:Ctrl|Shift|Alt|Win)(?:\+[A-Za-z]+)+\b",  # key chords
     r"\b(?:Home|End|Backspace|Enter)\b",  # key names
     r"\[[^\]\n]{1,40}\]",  # [x, y], [left, top, right, bottom]
-    r"%LOCALAPPDATA%/Windows-MCP/config\.toml|\[control\]|--[a-z][a-z-]+",
+    r"%XDG_CONFIG_HOME%/mcplink/config\.toml|\[control\]|--[a-z][a-z-]+",
     r"%[A-Z]+%",
     r"\b\d+(?:\.\d+)?(?:x\d+)?\b",  # numbers, 1920x1080
 ]

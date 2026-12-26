@@ -104,8 +104,8 @@ windows-mcp install --transport sse --host 127.0.0.1 --port 8000
 ```
 
 這會建立一個名為 `windows-mcp-server` 的個別使用者排程工作，以及位於
-`%LOCALAPPDATA%/Windows-MCP/start-server.cmd` 的包裝指令碼。使用 `windows-mcp uninstall` 可將其移除。記錄檔會寫入
-`%LOCALAPPDATA%/Windows-MCP/server.log` 和 `%LOCALAPPDATA%/Windows-MCP/server.error.log`。
+`%XDG_CONFIG_HOME%/mcplink/start-server.cmd` 的包裝指令碼。使用 `windows-mcp uninstall` 可將其移除。記錄檔會寫入
+`%XDG_CONFIG_HOME%/mcplink/server.log` 和 `%XDG_CONFIG_HOME%/mcplink/server.error.log`。
 
 <details>
   <summary>在 Claude Desktop 中安裝</summary>
@@ -530,8 +530,8 @@ windows-mcp serve --ssl-certfile cert.pem --ssl-keyfile key.pem
 
 ```shell
 windows-mcp serve --transport streamable-http --host 0.0.0.0 \
-  --ssl-certfile "$LOCALAPPDATA/Windows-MCP/cert.pem" \
-  --ssl-keyfile  "$LOCALAPPDATA/Windows-MCP/key.pem" \
+  --ssl-certfile "$XDG_CONFIG_HOME/mcplink/cert.pem" \
+  --ssl-keyfile  "$XDG_CONFIG_HOME/mcplink/key.pem" \
   --oauth-client-id my-client \
   --oauth-client-secret my-secret
 ```
@@ -561,13 +561,13 @@ OAuth 伺服器公開下列端點：
 動態用戶端註冊已停用。重新導向 URI 只能是回送的 `http(s)`。
 驗證金鑰和 OAuth 可以並存，兩者都會被視為有效的 Bearer 權杖。
 
-### 設定檔（`%LOCALAPPDATA%/Windows-MCP/config.toml`）
+### 設定檔（`%XDG_CONFIG_HOME%/mcplink/config.toml`）
 
-不必每次都傳入旗標，可將設定儲存在 `%LOCALAPPDATA%/Windows-MCP/config.toml` 中。CLI 旗標一律會覆寫設定檔中的值。
+不必每次都傳入旗標，可將設定儲存在 `%XDG_CONFIG_HOME%/mcplink/config.toml` 中。CLI 旗標一律會覆寫設定檔中的值。
 
 **搜尋順序：**
 1. `--config /path/to/config.toml`
-2. `%LOCALAPPDATA%/Windows-MCP/config.toml`
+2. `%XDG_CONFIG_HOME%/mcplink/config.toml`
 
 **stdio** — 僅限本機，不需要安全性設定：
 ```toml
@@ -610,7 +610,7 @@ exclude = ["PowerShell", "Registry"]   # disable specific tools
 將憑證和金鑰檔案放在同一個目錄中：
 
 ```
-%LOCALAPPDATA%/Windows-MCP/
+%XDG_CONFIG_HOME%/mcplink/
 ├── config.toml
 ├── cert.pem
 └── key.pem
@@ -619,10 +619,10 @@ exclude = ["PowerShell", "Registry"]   # disable specific tools
 直接在該目錄中產生自我簽署憑證：
 
 ```shell
-mkdir -p "$LOCALAPPDATA/Windows-MCP"
+mkdir -p "$XDG_CONFIG_HOME/mcplink"
 openssl req -x509 -newkey rsa:4096 \
-  -keyout "$LOCALAPPDATA/Windows-MCP/key.pem" \
-  -out "$LOCALAPPDATA/Windows-MCP/cert.pem" \
+  -keyout "$XDG_CONFIG_HOME/mcplink/key.pem" \
+  -out "$XDG_CONFIG_HOME/mcplink/cert.pem" \
   -days 365 -nodes
 ```
 
@@ -657,7 +657,7 @@ language = "auto"   # default is "en"; "auto" follows the Windows display langua
 
 ### 桌面控制
 
-桌面控制預設為啟用，並使用 **relaxed** 原則：直接的桌面動作會受到管制，而背景工具可以在您使用電腦時執行。請在 `%LOCALAPPDATA%/Windows-MCP/config.toml` 中設定（或以 `enabled = false` 完全停用）：
+桌面控制預設為啟用，並使用 **relaxed** 原則：直接的桌面動作會受到管制，而背景工具可以在您使用電腦時執行。請在 `%XDG_CONFIG_HOME%/mcplink/config.toml` 中設定（或以 `enabled = false` 完全停用）：
 
 ```toml
 [control]
@@ -707,7 +707,7 @@ windows-mcp serve --control-policy strict
 
 ### `auth` 協助程式
 
-產生驗證金鑰，並將可用的設定儲存到 `%LOCALAPPDATA%/Windows-MCP/config.toml`：
+產生驗證金鑰，並將可用的設定儲存到 `%XDG_CONFIG_HOME%/mcplink/config.toml`：
 
 ```shell
 windows-mcp auth

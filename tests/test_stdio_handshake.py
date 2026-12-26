@@ -93,12 +93,12 @@ def _transport() -> "StdioTransport":
 
 async def test_handshake_completes_and_lists_tools(tmp_path, monkeypatch) -> None:
     """A well-formed client completes the handshake and sees every tool."""
-    local = tmp_path / "Local"
-    config = local / "Windows-MCP" / "config.toml"
+    xdg = tmp_path / "Config"
+    config = xdg / "mcplink" / "config.toml"
     config.parent.mkdir(parents=True)
     config.write_text('[server]\ninstructions_file = "guide.md"\n', encoding="utf-8")
     (config.parent / "guide.md").write_text("Local guide", encoding="utf-8")
-    monkeypatch.setenv("LOCALAPPDATA", str(local))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(xdg))
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
     async with Client(_transport()) as client:
         assert client.instructions.startswith("Local guide\n\n")

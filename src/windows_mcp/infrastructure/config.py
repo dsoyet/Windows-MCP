@@ -72,7 +72,7 @@ CONFIG_FILE = CONFIG_DIR / "config.toml"
 
 
 def discover_config_path(explicit_path: str | None) -> Path | None:
-    """Find config path using precedence: explicit > %LOCALAPPDATA%/Windows-MCP/config.toml."""
+    """Find config path using precedence: explicit > %XDG_CONFIG_HOME%/mcplink/config.toml."""
     if explicit_path:
         return Path(explicit_path).expanduser()
 

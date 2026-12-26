@@ -18,7 +18,7 @@ def test_task_action_uses_headless_conhost(monkeypatch):
         return subprocess.CompletedProcess(args, 0, "", "")
 
     monkeypatch.setattr(cli.subprocess, "run", fake_run)
-    script = r"C:\Users\me\AppData\Local\Windows-MCP\start-server.cmd"
+    script = r"C:\Users\me\AppData\Roaming\mcplink\start-server.cmd"
     cli._register_task_powershell("Windows-MCP", script)
 
     ps = captured["args"][-1]
@@ -28,5 +28,5 @@ def test_task_action_uses_headless_conhost(monkeypatch):
 
 
 def test_headless_argument_quotes_paths_with_spaces():
-    arg = cli._headless_task_argument(r"C:\Users\John Doe\AppData\Local\Windows-MCP\start-server.cmd")
-    assert arg == r'--headless cmd.exe /c "C:\Users\John Doe\AppData\Local\Windows-MCP\start-server.cmd"'
+    arg = cli._headless_task_argument(r"C:\Users\John Doe\AppData\Roaming\mcplink\start-server.cmd")
+    assert arg == r'--headless cmd.exe /c "C:\Users\John Doe\AppData\Roaming\mcplink\start-server.cmd"'

@@ -102,8 +102,8 @@ windows-mcp install --transport sse --host 127.0.0.1 --port 8000
 ```
 
 This creates a per-user Scheduled Task named `windows-mcp-server` and a wrapper script at
-`%LOCALAPPDATA%/Windows-MCP/start-server.cmd`. Use `windows-mcp uninstall` to remove it. Logs are written
-to `%LOCALAPPDATA%/Windows-MCP/server.log` and `%LOCALAPPDATA%/Windows-MCP/server.error.log`.
+`%XDG_CONFIG_HOME%/mcplink/start-server.cmd`. Use `windows-mcp uninstall` to remove it. Logs are written
+to `%XDG_CONFIG_HOME%/mcplink/server.log` and `%XDG_CONFIG_HOME%/mcplink/server.error.log`.
 
 <details>
   <summary>Install in Claude Desktop</summary>
@@ -526,8 +526,8 @@ For MCP clients that use OAuth (e.g. Claude Desktop) instead of a static API key
 
 ```shell
 windows-mcp serve --transport streamable-http --host 0.0.0.0 \
-  --ssl-certfile "$LOCALAPPDATA/Windows-MCP/cert.pem" \
-  --ssl-keyfile  "$LOCALAPPDATA/Windows-MCP/key.pem" \
+  --ssl-certfile "$XDG_CONFIG_HOME/mcplink/cert.pem" \
+  --ssl-keyfile  "$XDG_CONFIG_HOME/mcplink/key.pem" \
   --oauth-client-id my-client \
   --oauth-client-secret my-secret
 ```
@@ -557,15 +557,15 @@ The OAuth server exposes:
 Dynamic client registration is disabled. Redirect URIs must be loopback `http(s)` only.
 Auth key and OAuth can coexist — both are accepted as valid Bearer tokens.
 
-### Config File (`%LOCALAPPDATA%/Windows-MCP/config.toml`)
+### Config File (`%XDG_CONFIG_HOME%/mcplink/config.toml`)
 
-Existing files in the old home directory are left untouched. Use `--config` to select another TOML file. Background logs, the startup script and the optional PostHog ID stay in `%LOCALAPPDATA%/Windows-MCP`.
+If `XDG_CONFIG_HOME` is unset, the default directory is `%APPDATA%/mcplink`. Existing files in previous locations are left untouched. Use `--config` to select another TOML file. Background logs, the startup script and the optional PostHog ID stay in `%XDG_CONFIG_HOME%/mcplink`.
 
-Instead of passing flags every time, store your configuration in `%LOCALAPPDATA%/Windows-MCP/config.toml`. CLI flags always override config file values.
+Instead of passing flags every time, store your configuration in `%XDG_CONFIG_HOME%/mcplink/config.toml`. CLI flags always override config file values.
 
 **Search order:**
 1. `--config /path/to/config.toml`
-2. `%LOCALAPPDATA%/Windows-MCP/config.toml`
+2. `%XDG_CONFIG_HOME%/mcplink/config.toml`
 
 **stdio** — local only, no security needed:
 ```toml
@@ -608,7 +608,7 @@ exclude = ["PowerShell", "Registry"]   # disable specific tools
 Place cert and key files in the same directory:
 
 ```
-%LOCALAPPDATA%/Windows-MCP/
+%XDG_CONFIG_HOME%/mcplink/
 ├── config.toml
 ├── cert.pem
 └── key.pem
@@ -617,10 +617,10 @@ Place cert and key files in the same directory:
 Generate a self-signed cert directly into that directory:
 
 ```shell
-mkdir -p "$LOCALAPPDATA/Windows-MCP"
+mkdir -p "$XDG_CONFIG_HOME/mcplink"
 openssl req -x509 -newkey rsa:4096 \
-  -keyout "$LOCALAPPDATA/Windows-MCP/key.pem" \
-  -out "$LOCALAPPDATA/Windows-MCP/cert.pem" \
+  -keyout "$XDG_CONFIG_HOME/mcplink/key.pem" \
+  -out "$XDG_CONFIG_HOME/mcplink/cert.pem" \
   -days 365 -nodes
 ```
 
@@ -678,7 +678,7 @@ command, which no translation could confirm.
 
 Desktop control is enabled by default with the **relaxed** policy: direct desktop
 actions are gated, while background tools can run as you use the computer.
-Configure it in `%LOCALAPPDATA%/Windows-MCP/config.toml` (or disable it entirely with `enabled = false`):
+Configure it in `%XDG_CONFIG_HOME%/mcplink/config.toml` (or disable it entirely with `enabled = false`):
 
 ```toml
 [control]
@@ -777,7 +777,7 @@ suggestions, not a determination of the cause. Windows-MCP does not elevate itse
 
 ### `auth` Helper
 
-Generate an auth key and save a working config to `%LOCALAPPDATA%/Windows-MCP/config.toml`:
+Generate an auth key and save a working config to `%XDG_CONFIG_HOME%/mcplink/config.toml`:
 
 ```shell
 windows-mcp auth

@@ -19,7 +19,9 @@ import os
 
 logger = logging.getLogger(__name__)
 
-CONFIG_DIR = Path(os.getenv("LOCALAPPDATA") or Path.home() / "AppData" / "Local") / "Windows-MCP"
+CONFIG_DIR = Path(
+    os.getenv("XDG_CONFIG_HOME") or os.getenv("APPDATA") or Path.home() / "AppData" / "Roaming"
+) / "mcplink"
 
 # Known MSIX package-family prefix for Claude Desktop.  The suffix after the
 # underscore is a publisher-id hash that is stable across versions.
